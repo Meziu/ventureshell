@@ -11,13 +11,16 @@ Item {
         model: Quickshell.screens
 
         Item {
+            id: root
             required property var modelData
 
             readonly property alias verticalBar: verticalLoader.item
+            readonly property bool needsKeyboard: (verticalBar?.requiresFocusGrab ?? false) || horizontalBar.requiresFocusGrab
 
             HorizontalBar {
                 id: horizontalBar
                 screen: modelData
+                WlrLayershell.keyboardFocus: root.needsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
             }
 
             LazyLoader {
@@ -26,6 +29,7 @@ Item {
 
                 VerticalBar {
                     screen: modelData
+                    WlrLayershell.keyboardFocus: root.needsKeyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
                 }
             }
 
@@ -38,7 +42,7 @@ Item {
 
             HyprlandFocusGrab {
                 id: grab
-                active: verticalBar?.requiresFocusGrab || horizontalBar.requiresFocusGrab
+                active: root.needsKeyboard
                 windows: [verticalBar, horizontalBar]
 
                 onCleared: {
